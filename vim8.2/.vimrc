@@ -42,6 +42,7 @@ Plug 'tpope/vim-commentary'
 Plug 'habamax/vim-habamax'
 Plug '~/.fzf'
 Plug 'junegunn/fzf.vim'
+Plug '~/Downloads/uxntal.vim/'
 call plug#end()
 
 colorscheme habamax
