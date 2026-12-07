@@ -15,15 +15,6 @@ rime() {
 }
 #}}}
 
-#3.zsh{{{1
-zsh() {
-        sudo apt install -y zsh
-        chsh -s /bin/zsh
-        stow zsh
-        sh -c "$(curl -fsSL https://install.ohmyz.sh/)"
-}
-#}}}
-
 #4.i3wm {{{1
 i3wm() {
         sudo apt install -y apt-get install xserver-xorg-input-evdev xserver-xorg-input-kbd xserver-xorg-input-mouse xserver-xorg-video-intel
@@ -73,28 +64,16 @@ tmux() {
 }
 #}}}1
 
-#10.zshplugins{{{1
-zshplugins() {
-        git clone --depth=1 https://github.com/romkatv/powerlevel10k.git ${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/themes/powerlevel10k
-        git clone https://github.com/zsh-users/zsh-syntax-highlighting.git ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-syntax-highlighting
-        git clone https://github.com/zsh-users/zsh-autosuggestions ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-autosuggestions
-}
-
-#}}}1
-
-
 main() {
         packages()
-        stow config -t ~/.config
         i3wm()
         kitty()
         tmux()
         nerdfonts()
-        zsh()
-        # zshplugins()
+        stow config -t ~/.config
         # fzf()
         # vim()
         #stow emacs27 -t ~/.emacs.d
 }
 
-main "$@"
+main
