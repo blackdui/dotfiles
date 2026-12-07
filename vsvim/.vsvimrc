@@ -1,0 +1,69 @@
+set incsearch
+set hlsearch
+let mapleader=" "
+:nnoremap <leader>w :w<cr>
+:nnoremap <leader>q :q<cr>
+:inoremap jk <ESC>
+:nnoremap <c-c> :nohl<cr>
+
+:nnoremap <leader>sv :source C:\Users\blackdui\.vsvimrc<cr>
+:nnoremap <leader>ev :e C:\Users\blackdui\.vsvimrc<cr>
+:inoremap <c-u> <ESC>mmgUiw`ma
+:nnoremap <leader>fd :vsc Edit.FormatDocument<CR>
+
+" 1. 注释
+:nnoremap gcc :vsc Edit.CommentSelection<cr>
+:nnoremap gcu :vsc Edit.UncommentSelection<cr>
+
+:vnoremap gcc :vsc Edit.CommentSelection<cr>
+:vnoremap gcu :vsc Edit.UncommentSelection<cr>
+" 2.相关配置
+" 单个文件中：
+:noremap gd <c-]>zz 
+"跳转到定义"
+:nnoremap gc :vsc Build.Compile<cr>
+"编译"
+:nnoremap gb :vsc Build.BuildSolution<cr>
+"build the solution" 
+:nnoremap gs :vsc Debug.StopDebugging<cr>
+"结束调试"
+:nnoremap gr :vsc Debug.Start<cr>
+"开始调试"
+
+":vnoremap gq ==
+":nnoremap <space> za "折叠"
+:nnoremap zm :vsc VAssistX.ListMethodsInCurrentFile<cr>
+"函数列表"
+:nnoremap cj :vsc VAssistX.FindReferencesinFile<CR> 
+"当前文件中的引用"
+:nnoremap ca :vsc VAssistX.FindReferences<CR> 
+"查看所有引用"
+:nnoremap cm :vsc File.OpenContainingFolder<CR> 
+"打开所在文件夹"
+:nnoremap zj :vsc Edit.QuickInfo<CR> 
+"查看函数定义文档"
+:nnoremap zp :vsc VAssistX.RefactorImplementInterface<CR> 
+"实现接口"
+
+"visual模式中的查找"
+:vnoremap * "/y/<C-r>/<CR>
+:vnoremap # "/y?<C-r>/<CR>
+
+" .多文件
+:nnoremap <c-o> :vsc View.NavigateBackward<CR>  
+:nnoremap <c-i> :vsc View.NavigateForward<CR>
+
+"打开查看类的对话框
+:nnoremap <leader>fd :vsc VAssistX.FindSymbolDialog<CR>
+
+"打开查看文件的对话框
+:nnoremap <leader>sd :vsc VAssistX.OpenFileInSolutionDialog<CR>
+
+"open VAOutline
+:nnoremap <leader>vo :vsc VAssistX.VAOutline<CR>
+
+"打开解决方案资源管理器
+:nnoremap <leader>se :vsc View.SolutionExplorer<CR>
+
+"在文件中查找
+:nnoremap <leader>ff :vsc Edit.FindinFiles<CR>
