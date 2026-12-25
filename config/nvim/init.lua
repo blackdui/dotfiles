@@ -39,6 +39,7 @@ vim.o.list = true -- Show <tab> and trailing spaces.
 vim.o.confirm = true
 vim.o.expandtab = true
 vim.o.termguicolors = true
+vim.o.winborder = 'single'
 
 -- KEYMAPS
 --
@@ -56,21 +57,24 @@ vim.keymap.set({ 'n' }, '<A-h>', '<C-w>h')
 vim.keymap.set({ 'n' }, '<A-j>', '<C-w>j')
 vim.keymap.set({ 'n' }, '<A-k>', '<C-w>k')
 vim.keymap.set({ 'n' }, '<A-l>', '<C-w>l')
+
+vim.keymap.set({ 'n' }, '<leader>ec', ':e %:h<cr>')
 vim.keymap.set({ 'n' }, '<leader>w', ':w<cr>')
 vim.keymap.set({ 'n' }, '<leader>q', ':q<cr>')
 vim.keymap.set({ 'i' }, 'jk', '<ESC>')
-vim.keymap.set({ 'n' }, 'ev', ':e ~/.config/nvim/init.lua<cr>')
-
-vim.keymap.set({ 'n' }, '<leader>f', ':FzfLua<cr>')
+vim.keymap.set({ 'n' }, '<leader>ev', ':e ~/.config/nvim/init.lua<cr>')
+vim.keymap.set({ 'n' }, '<leader>fg', ':FzfLua grep<cr>')
+vim.keymap.set({ 'n' }, '<leader>fi', ':FzfLua builtin<cr>')
 vim.keymap.set({ 'n' }, '<leader>db', ':DapToggleBreakpoint<cr>')
 vim.keymap.set({ 'n' }, '<leader>dc', ':DapContinue<cr>')
 vim.keymap.set({ 'n' }, '<leader>di', ':DapStepInto<cr>')
 vim.keymap.set({ 'n' }, '<leader>do', ':DapStepOver<cr>')
 vim.keymap.set('n', '<leader>dO', function() require('dap').step_out() end)
 vim.keymap.set('n', '<Leader>dl', function() require('dap').run_last() end)
-vim.keymap.set('n', '<Leader>dr', function() require('dap').repl.open() end)
+vim.keymap.set('n', '<Leader>dm', function() require('dap').set_breakpoint(nil, nil, vim.fn.input('Log point message: ')) end)
+vim.keymap.set('n', '<Leader>dr', ':DapToggleRepl<cr>')
 vim.keymap.set({'n', 'v'}, '<Leader>dh', function()
-    require('dap.ui.widgets').hover()
+    require('dap.ui.widgets').hover(nil, {width = 80, height=25, border='single'})
 end)
 vim.keymap.set('n', '<Leader>df', function()
     local widgets = require('dap.ui.widgets')
@@ -132,6 +136,8 @@ vim.pack.add({
     },
     'https://github.com/mfussenegger/nvim-dap',
     'https://github.com/mason-org/mason.nvim',
+    'https://github.com/mg979/vim-visual-multi',
+    'https://github.com/EdenEast/nightfox.nvim',
 })
 
 require('fzf-lua').setup { fzf_colors = true }
@@ -139,7 +145,16 @@ require('mini.completion').setup {}
 require('quicker').setup {}
 require('gitsigns').setup {}
 require('mason').setup {}
+require('vim._core.ui2').enable()
 
+vim.lsp.codelens.enable(true)
+vim.lsp.config('*', {
+    on_attach = function(client, bufnr)
+        local opts = { buffer = bufnr, noremap = true, silent = true }
+        vim.keymap.set("n", "gd", vim.lsp.buf.definition, opts)
+    end,
+})
+-- lsp config
 vim.lsp.config('clangd', {
     cmd = {
         "clangd",
@@ -147,53 +162,126 @@ vim.lsp.config('clangd', {
         "--clang-tidy",
         "--completion-style=detailed",
         "--header-insertion=never",
-        "--compile-commands-dir=./"
+        "--compile-commands-dir=./",
     },
-    on_attach = function(client, bufnr)
-        local opts = { buffer = bufnr, noremap = true, silent = true }
-        vim.keymap.set("n", "K", vim.lsp.buf.hover, opts)
-        vim.keymap.set("n", "gd", vim.lsp.buf.definition, opts)
-    end,
 })
 vim.lsp.enable('clangd')
 
+vim.lsp.config('rust-analyzer', {
+    cmd = {
+        "rust-analyzer",
+    },
+    filetypes = {'rust'},
+    root_markers = {'Cargo.toml', 'rust-project.json'},
+    settings = {
+        checkOnSave = { enable = true },
+        lens = {
+            enable = true,
+            references = true,
+            methodReferences = true,
+            implementations = true,
+            run = true,
+            debug = true,
+        },
+    },
+})
+vim.lsp.enable('rust-analyzer')
+
+vim.lsp.config('lua_ls', {
+    cmd = { 'lua-language-server' },
+    filetypes = { 'lua' },
+    root_markers = {
+        '.luarc.json',
+        '.luarc.jsonc',
+        '.luacheckrc',
+        '.stylua.toml',
+        '.git',
+    },
+    settings = {
+        Lua = {
+            runtime = { version = 'LuaJIT' , path = { "lua/?.lua", "lua/?/init.lua" } },
+            diagnostics = {
+                -- Get the language server to recognize the `vim` global
+                globals = {'vim'},
+            },
+            workspace = {
+                    library = { "/usr/local/share/nvim/runtime/", "{3rd}/luv/library" },
+                    checkThirdParty = false,
+            },
+            codeLens = { enable = false}
+        },
+    },
+})
+vim.lsp.enable('lua_ls')
+-- dap config
 local dap = require('dap')
 dap.adapters.codelldb = {
     type = 'executable',
-    command = "codelldb",
+    -- codelldb 1.11.5
+    command = 'codelldb',
 }
 dap.adapters.gdb = {
     type = 'executable',
     command = "gdb",
     args = {
-            "--quiet", "--interpreter=dap", "--eval-command", "set print pretty on",
-            "--eval-command", "set disassembly-flavor intel",
+        "--quiet", "--interpreter=dap", "--eval-command", "set print pretty on",
+        "--eval-command", "set disassembly-flavor intel",
     }
 }
-local c_cpp_config = {
-        {
-            type = 'codelldb',
-            request = 'launch',
-            name = 'launch gdb to debug.',
-            program = function()
-                    return vim.fn.input('Path to executable: ', vim.fn.getcwd() .. '/', 'file')
-            end,
-            cwd = '${workspaceFolder}',
-        },
-        {
-            type = 'gdb',
-            name = 'attach to gdb server.',
-            request = 'attach',
-            target = 'localhost:1234',
-        }
+dap.adapters.rust_gdb = {
+    type = 'executable',
+    command = "rust-gdb",
 }
-dap.configurations.c =  c_cpp_config
-dap.configurations.cpp =  c_cpp_config
-dap.configurations.asm =  c_cpp_config
-
-dap.listeners.before.event_terminated.close_codelldb = function()
-    require('dap').disconnect()
-    print("session terminated.")
+dap.configurations.c = {
+    {
+        type = 'gdb',
+        request = 'launch',
+        name = 'launch gdb to debug.',
+        program = function()
+            return vim.fn.input('Path to executable: ', vim.fn.getcwd() .. '/', 'file')
+        end,
+        cwd = '${workspaceFolder}',
+        args = {''},
+    },
+    {
+        type = 'gdb',
+        name = 'attach to gdb server.',
+        request = 'attach',
+        target = 'localhost:1234',
+    },
+    {
+        type = 'codelldb',
+        request = 'launch',
+        name = 'launch codelldb to debug.',
+        program = function()
+            return vim.fn.input('Path to executable: ', vim.fn.getcwd() .. '/', 'file')
+        end,
+        cwd = '${workspaceFolder}',
+        args = {''},
+        terminal = 'integrated',
+    },
+}
+dap.configurations.rust = {
+    {
+        type = 'rust_gdb',
+        request = 'launch',
+        name = 'launch rust_gdb to debug.',
+        program = function()
+            return vim.fn.input('Path to executable: ', vim.fn.getcwd() .. '/', 'file')
+        end,
+        cwd = '${workspaceFolder}',
+        args = {''},
+    },
+}
+dap.configurations.asm =  dap.configurations.c
+dap.configurations.cpp = dap.configurations.c
+dap.listeners.after['event_terminated']['codelldb'] = function(session, body)
+    os.execute("sleep 0.1")
 end
+dap.listeners.before['event_terminated']['gdb'] = function(session, body)
+    dap.disconnect()
+end
+-- netrw
+vim.g.netrw_list_hide = '\\.o$'
 -- Color Scheme
-vim.cmd('colorscheme catppuccin')
+vim.cmd('colorscheme nightfox')
